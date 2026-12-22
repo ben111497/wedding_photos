@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>婚紗店參考清單</title>
+<style>
+:root{
+  --bg:#faf7f5; --surface:#ffffff; --surface-2:#f3eeea; --line:#e4dbd4;
+  --text:#2b2422; --muted:#7a6c64; --accent:#b4654a; --accent-soft:#f6e7e1;
+  --focus:#8a5a2b; --danger:#b23b3b; --danger-soft:#fbeaea; --ok:#3f7d5a;
+  --shadow:0 1px 2px rgba(43,36,34,.06),0 8px 24px rgba(43,36,34,.06);
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#171413; --surface:#211d1c; --surface-2:#2b2625; --line:#3a3331;
+    --text:#f0e9e5; --muted:#a2948c; --accent:#e09179; --accent-soft:#3a2b26;
+    --focus:#e8b27a; --danger:#ef8080; --danger-soft:#3b2322; --ok:#79c3a0;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  line-height:1.6; font-size:15px; -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 72px}
+header h1{font-size:24px;margin:0 0 4px;letter-spacing:.02em}
+header p.sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+.tab{
+  flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface);color:var(--muted);cursor:pointer;font-size:14px;
+  font-family:inherit;transition:.15s;white-space:nowrap;
+}
+.tab:hover{border-color:var(--accent)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.tab .n{opacity:.75;font-size:12px;margin-left:5px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:16px;box-shadow:var(--shadow)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row + .row{margin-top:10px}
+input[type=search],select,input[type=text],textarea{
+  font-family:inherit;font-size:14px;color:var(--text);background:var(--surface-2);
+  border:1px solid var(--line);border-radius:9px;padding:8px 11px;
+}
+input[type=search]{flex:1 1 240px;min-width:0}
+select{min-width:118px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.btn{
+  font-family:inherit;font-size:13.5px;padding:8px 14px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface-2);color:var(--text);transition:.15s;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{opacity:.88;color:#fff}
+.count{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.card.focus{border-color:var(--focus)}
+.card-top{padding:14px 15px 0}
+.name{font-size:17px;font-weight:700;margin:0 0 4px;line-height:1.35}
+.where{color:var(--muted);font-size:13px;margin:0 0 9px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.tag{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);
+  color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.tag.focus{background:var(--accent-soft);color:var(--focus);border-color:transparent;font-weight:600}
+.tag.share{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+.tag.spot{border-style:dashed}
+.tag.price{color:var(--ok);border-color:currentColor}
+.warn{background:var(--danger-soft);color:var(--danger);font-size:12.5px;
+  padding:8px 10px;border-radius:9px;margin:0 0 9px;line-height:1.5}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:var(--line);margin-top:4px}
+.shots img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:var(--surface-2)}
+.shots a{display:block;line-height:0}
+.nophoto{padding:7px 15px;font-size:12px;color:var(--muted)}
+.card-bot{padding:11px 15px 14px;margin-top:auto}
+.contact{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.cbtn{font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--text);cursor:pointer;font-family:inherit;text-decoration:none}
+.cbtn:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.cbtn.copied{background:var(--ok);color:#fff;border-color:transparent}
+.statusrow{display:flex;gap:7px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+.statusrow select{font-size:12.5px;padding:5px 8px}
+textarea.note{width:100%;min-height:40px;resize:vertical;font-size:13px}
+.more{font-size:13px;color:var(--accent);cursor:pointer;user-select:none;display:inline-block;margin-top:7px}
+.detail{display:none;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.detail.on{display:block}
+.post{font-size:12.8px;color:var(--muted);margin-bottom:10px;padding-left:9px;border-left:2px solid var(--line)}
+.post b{color:var(--text);font-weight:600}
+.empty{text-align:center;color:var(--muted);padding:56px 16px}
+.postshots{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 2px}
+.postshots img{width:62px;height:62px;object-fit:cover;border-radius:7px;
+  background:var(--surface-2);cursor:zoom-in;display:block}
+.wall{display:flex;flex-direction:column;gap:26px}
+.wshop{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px 16px 16px}
+.wshop > h3{margin:0 0 2px;font-size:16px;display:flex;align-items:center;
+  gap:8px;flex-wrap:wrap}
+.wshop .wmeta{font-size:12px;color:var(--muted);margin-bottom:12px}
+.wpost{margin-top:14px}
+.wpost .wtitle{font-size:12.5px;color:var(--muted);margin-bottom:6px;
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.wpost .wtitle b{color:var(--text);font-weight:600}
+.wpost .wtitle a{color:var(--accent);text-decoration:none;white-space:nowrap}
+.wpost .wtitle a:hover{text-decoration:underline}
+.wrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;
+  scroll-snap-type:x proximity;scrollbar-width:thin}
+.wrow figure{margin:0;flex:0 0 auto;cursor:zoom-in;scroll-snap-align:start;
+  position:relative}
+.wrow img{height:200px;width:auto;max-width:360px;display:block;border-radius:10px;
+  background:var(--surface-2);object-fit:cover}
+.wrow figure:hover img{opacity:.88}
+.wend{flex:0 0 auto;display:flex;align-items:center;padding:0 14px;
+  font-size:11.5px;color:var(--muted);white-space:nowrap}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;
+  align-items:center;justify-content:center;z-index:60;padding:22px;flex-direction:column;gap:12px}
+.lightbox.on{display:flex}
+.lightbox img{max-width:min(94vw,1100px);max-height:78vh;border-radius:10px;object-fit:contain}
+.lightbox .meta{color:#fff;font-size:13px;text-align:center;max-width:720px;line-height:1.6}
+.lightbox .meta a{color:#ffd9c9}
+.lightbox .nav{position:absolute;top:50%;transform:translateY(-50%);color:#fff;
+  font-size:30px;line-height:1;background:rgba(0,0,0,.45);border:0;cursor:pointer;
+  width:52px;height:72px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;transition:background .15s}
+.lightbox .nav:hover{background:rgba(0,0,0,.75)}
+.lightbox .nav:disabled{opacity:.25;cursor:default}
+.lightbox #lbPrev{left:16px}
+.lightbox #lbNext{right:16px}
+.lightbox .counter{color:#fff;font-size:12px;opacity:.75;letter-spacing:.05em}
+.lightbox .strip{display:flex;gap:6px;overflow-x:auto;max-width:min(94vw,1100px);
+  padding:6px 2px;scrollbar-width:thin}
+.lightbox .strip img{width:64px;height:64px;object-fit:cover;border-radius:6px;
+  cursor:pointer;opacity:.45;border:2px solid transparent;flex:0 0 auto;
+  transition:opacity .15s,border-color .15s}
+.lightbox .strip img:hover{opacity:.8}
+.lightbox .strip img.on{opacity:1;border-color:#fff}
+.shotn{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.6);
+  color:#fff;font-size:11px;padding:2px 7px;border-radius:999px;letter-spacing:.03em}
+@media(max-width:600px){.lightbox .nav{width:40px;height:60px;font-size:24px}
+  .lightbox #lbPrev{left:4px}.lightbox #lbNext{right:4px}
+  .lightbox img{max-width:96vw}}
+.lightbox .close{position:absolute;top:14px;right:18px;color:#fff;font-size:26px;
+  cursor:pointer;background:none;border:none;line-height:1}
+@media (max-width:560px){ .wrow img{height:150px;max-width:260px} .wshop{padding:12px} }
+footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:12.5px}
+footer .srcs{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+footer .src{padding:4px 9px;border-radius:7px;background:var(--surface);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(90px);
+  background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:13.5px;
+  transition:transform .25s;z-index:50;box-shadow:var(--shadow)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media (max-width:560px){
+  .wrap{padding:16px 12px 60px}
+  .grid{grid-template-columns:1fr}
+  header h1{font-size:20px}
+  select{flex:1 1 44%;min-width:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>婚紗店參考清單</h1>
+    <p class="sub" id="sub">載入中…</p>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="tabs" id="modes">
+    <button class="tab on" data-mode="cards">店家卡片</button>
+    <button class="tab" data-mode="wall">照片牆</button>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <input type="search" id="q" placeholder="搜尋店名、別名、貼文內容…">
+      <select id="sort">
+        <option value="focus">重點地區優先</option>
+        <option value="sharers">分享人數最多</option>
+        <option value="recent">最近被分享</option>
+        <option value="price_asc">價格由低到高</option>
+        <option value="price_desc">價格由高到低</option>
+      </select>
+    </div>
+    <div class="row">
+      <select id="f_region"><option value="">全部地區</option></select>
+      <select id="f_sharers">
+        <option value="">不限推薦人數</option>
+        <option value="2">2 人以上推薦</option>
+        <option value="3">3 人以上推薦</option>
+        <option value="5">5 人以上推薦</option>
+        <option value="8">8 人以上推薦</option>
+        <option value="10">10 人以上推薦</option>
+      </select>
+      <select id="f_city"><option value="">全部城市</option></select>
+      <select id="f_spot"><option value="">全部旅拍地點</option></select>
+      <select id="f_style"><option value="">全部風格</option></select>
+      <select id="f_price">
+        <option value="">全部價格</option>
+        <option value="0-30000">3 萬以下</option>
+        <option value="30000-60000">3–6 萬</option>
+        <option value="60000-100000">6–10 萬</option>
+        <option value="100000-999999999">10 萬以上</option>
+      </select>
+      <select id="f_source"><option value="">全部來源</option></select>
+      <select id="f_status">
+        <option value="">全部聯絡狀態</option>
+        <option value="未聯絡">未聯絡</option>
+        <option value="已詢價">已詢價</option>
+        <option value="已回覆">已回覆</option>
+        <option value="不考慮">不考慮</option>
+      </select>
+    </div>
+    <div class="row">
+      <label class="chk"><input type="checkbox" id="f_photo"> 只看有照片</label>
+      <label class="chk"><input type="checkbox" id="f_contact"> 只看有聯絡方式</label>
+      <label class="chk"><input type="checkbox" id="f_focus"> 只看重點地區</label>
+      <button class="btn" id="reset">清除條件</button>
+      <button class="btn primary" id="exportNotes">匯出我的備註</button>
+    </div>
+  </div>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <div class="wall" id="wall" style="display:none"></div>
+  <div class="empty" id="empty" style="display:none">沒有符合條件的店家，試著放寬篩選條件。</div>
+
+  <footer>
+    <div id="updated"></div>
+    <div class="srcs" id="sources"></div>
+    <div style="margin-top:10px">
+      照片都下載到本機 <code>media/web/</code>（小圖）與 <code>media/original/</code>（原圖），
+      點照片會放大看原圖；本機沒下載成功的才會退回原貼文的圖片網址。
+      備註與聯絡狀態只存在這台電腦的瀏覽器（localStorage），
+      按「匯出我的備註」會下載 <code>my-notes.json</code>，放進 <code>exports/</code> 後
+      <code>scout export</code> 就會一起寫進 CSV。
+    </div>
+  </footer>
+</div>
+<div class="lightbox" id="lightbox">
+  <button class="close" id="lbClose" aria-label="關閉">×</button>
+  <button class="nav" id="lbPrev" aria-label="上一張">‹</button>
+  <button class="nav" id="lbNext" aria-label="下一張">›</button>
+  <img id="lbImg" alt="">
+  <div class="counter" id="lbCount"></div>
+  <div class="strip" id="lbStrip"></div>
+  <div class="meta" id="lbMeta"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const REGION={TW:"台灣",HK:"香港",MO:"澳門",CN:"中國",JP:"日本",KR:"韓國",other:"其他"};
+const STATUSES=["未聯絡","已詢價","已回覆","不考慮"];
+const NOTE_KEY="wedding-scout-notes";
+let DATA={shops:[],sources:[],generated_at:"",stats:{}}, TAB="全部", MODE="cards";
+let PHOTOS=[];   // 照片牆用：每篇文章一格，裡面放這篇的所有照片
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const notes=()=>{try{return JSON.parse(localStorage.getItem(NOTE_KEY))||{}}catch(e){return{}}};
+const saveNotes=n=>localStorage.setItem(NOTE_KEY,JSON.stringify(n));
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800);}
+
+function money(n){return n==null?"":"NT$"+Math.round(n).toLocaleString("zh-TW");}
+function priceLabel(s){
+  if(s.price_min==null&&s.price_max==null)return"";
+  if(s.price_min!=null&&s.price_max!=null&&s.price_min!==s.price_max)
+    return money(s.price_min)+"–"+money(s.price_max);
+  return "約 "+money(s.price_min!=null?s.price_min:s.price_max);
+}
+function firstContact(s,f){
+  const a=(s.contact||{})[f];
+  if(!a||!a.length)return null;
+  return typeof a[0]==="string"?a[0]:a[0].value;
+}
+function hasContact(s){
+  return ["phone","wechat","line","whatsapp","kakao","email","website","booking_url",
+          "instagram","facebook","xiaohongshu","weibo","naver","dianping","address"]
+    .some(f=>firstContact(s,f));
+}
+
+function uniq(arr){return [...new Set(arr.filter(Boolean))];}
+
+// 圖片來源優先序：本機小圖 → 本機原圖 → 原圖網址；都失敗就把圖拿掉
+function imgSrc(p){return p.web||p.original||p.url||"";}
+function imgChain(p){return [p.web,p.original,p.url].filter(Boolean);}
+function chainAttr(p){return esc(JSON.stringify(imgChain(p)));}
+// onerror 時換下一個來源，全部失敗才移除
+function fallback(el){
+  let chain=[];try{chain=JSON.parse(el.dataset.chain||"[]")}catch(e){}
+  const i=Number(el.dataset.ci||0)+1;
+  if(i<chain.length){el.dataset.ci=i;el.src=chain[i];return;}
+  el.dataset.dead="1";
+  const fig=el.closest("figure"); const a=el.closest("a");
+  if(fig)fig.remove(); else if(a){const g=a.closest(".shots");a.remove();
+    if(g&&!g.children.length)g.remove();} else el.remove();
+}
+window.fallback=fallback;
+
+function fillSelect(sel,values,label){
+  const el=$(sel);const cur=el.value;
+  el.innerHTML=`<option value="">${label}</option>`+
+    values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  el.value=cur;
+}
+
+function buildTabs(){
+  const tabs=["全部","雲南","上海","澳門","其他地區"];
+  $("#tabs").innerHTML=tabs.map(t=>{
+    const n=t==="全部"?DATA.shops.length
+      :t==="其他地區"?DATA.shops.filter(s=>!s.focus).length
+      :DATA.shops.filter(s=>s.focus===t).length;
+    return `<button class="tab${t===TAB?" on":""}" data-tab="${t}">${t}<span class="n">${n}</span></button>`;
+  }).join("");
+  $("#tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.tab;buildTabs();render();});
+}
+
+function matches(s){
+  if(TAB==="其他地區"&&s.focus)return false;
+  if(TAB!=="全部"&&TAB!=="其他地區"&&s.focus!==TAB)return false;
+  const q=$("#q").value.trim().toLowerCase();
+  if(q){
+    const hay=[s.name,...(s.aliases||[]),s.city,s.province,
+      ...(s.highlights||[]),...(s.warnings||[]),
+      ...(s.posts||[]).map(p=>p.title+" "+p.summary)].join(" ").toLowerCase();
+    if(!hay.includes(q))return false;
+  }
+  const r=$("#f_region").value; if(r&&REGION[s.region]!==r)return false;
+  const mn=Number($("#f_sharers").value||0);
+  if(mn&&(s.sharers||0)<mn)return false;
+  const c=$("#f_city").value;   if(c&&s.city!==c)return false;
+  const sp=$("#f_spot").value;  if(sp&&!(s.shoot_locations||[]).includes(sp))return false;
+  const st=$("#f_style").value; if(st&&!(s.styles||[]).includes(st))return false;
+  const src=$("#f_source").value; if(src&&!(s.sources||[]).includes(src))return false;
+  const pr=$("#f_price").value;
+  if(pr){const[a,b]=pr.split("-").map(Number);
+    const p=s.price_min!=null?s.price_min:s.price_max;
+    if(p==null||p<a||p>b)return false;}
+  if($("#f_photo").checked&&!(s.photos||[]).length)return false;
+  if($("#f_contact").checked&&!hasContact(s))return false;
+  if($("#f_focus").checked&&!s.focus)return false;
+  const want=$("#f_status").value;
+  if(want){const n=notes()[s.key]||{};if((n.status||"未聯絡")!==want)return false;}
+  return true;
+}
+
+function sortShops(list){
+  const mode=$("#sort").value;
+  const price=s=>s.price_min!=null?s.price_min:(s.price_max!=null?s.price_max:null);
+  return list.slice().sort((a,b)=>{
+    if(mode==="focus"){
+      const f=(b.focus?1:0)-(a.focus?1:0); if(f)return f;
+      return b.sharers-a.sharers;
+    }
+    if(mode==="sharers")return b.sharers-a.sharers||b.post_count-a.post_count;
+    if(mode==="recent")return String(b.last_shared_at||"").localeCompare(String(a.last_shared_at||""));
+    const pa=price(a),pb=price(b);
+    if(pa==null&&pb==null)return b.sharers-a.sharers;
+    if(pa==null)return 1; if(pb==null)return -1;
+    return mode==="price_asc"?pa-pb:pb-pa;
+  });
+}
+
+function contactHTML(s){
+  const out=[];
+  const add=(html)=>out.push(html);
+  const phone=firstContact(s,"phone");
+  if(phone)add(`<a class="cbtn" href="tel:${esc(phone.replace(/[^\d+]/g,""))}">📞 ${esc(phone)}</a>`);
+  const wechat=firstContact(s,"wechat");
+  if(wechat)add(`<button class="cbtn" data-copy="${esc(wechat)}">💬 微信 ${esc(wechat)}</button>`);
+  const line=firstContact(s,"line");
+  if(line)add(line.startsWith("http")
+    ?`<a class="cbtn" href="${esc(line)}" target="_blank" rel="noopener">LINE</a>`
+    :`<button class="cbtn" data-copy="${esc(line)}">LINE ${esc(line)}</button>`);
+  const wa=firstContact(s,"whatsapp");
+  if(wa)add(`<a class="cbtn" href="https://wa.me/${esc(wa.replace(/[^\d]/g,""))}" target="_blank" rel="noopener">WhatsApp</a>`);
+  const kakao=firstContact(s,"kakao");
+  if(kakao)add(`<button class="cbtn" data-copy="${esc(kakao)}">KakaoTalk ${esc(kakao)}</button>`);
+  const mail=firstContact(s,"email");
+  if(mail)add(`<a class="cbtn" href="mailto:${esc(mail)}">✉️ Email</a>`);
+  const web=firstContact(s,"website");
+  if(web)add(`<a class="cbtn" href="${esc(web)}" target="_blank" rel="noopener">🌐 官網</a>`);
+  const book=firstContact(s,"booking_url");
+  if(book)add(`<a class="cbtn" href="${esc(book)}" target="_blank" rel="noopener">📅 預約</a>`);
+  [["instagram","IG"],["facebook","FB"],["xiaohongshu","小紅書"],
+   ["weibo","微博"],["naver","Naver"],["dianping","大眾點評"]].forEach(([f,label])=>{
+    const v=firstContact(s,f); if(!v)return;
+    const href=v.startsWith("http")?v:(f==="instagram"?"https://instagram.com/"+v.replace(/^@/,""):null);
+    add(href?`<a class="cbtn" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`
+            :`<button class="cbtn" data-copy="${esc(v)}">${label} ${esc(v)}</button>`);
+  });
+  const addr=firstContact(s,"address");
+  if(addr)add(`<a class="cbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}" target="_blank" rel="noopener">📍 ${esc(addr.slice(0,22))}</a>`);
+  const hours=firstContact(s,"hours");
+  if(hours)add(`<span class="cbtn" style="cursor:default">🕘 ${esc(hours.slice(0,30))}</span>`);
+  return out.join("");
+}
+
+function yesno(v){return v===true?"是":(v===false?"否":null);}
+
+function enrichHTML(s){
+  const e=s.enrich||{};const bits=[];
+  if(e.official_name&&e.official_name!==s.name)bits.push(`正式店名：${esc(e.official_name)}`);
+  if((e.branches||[]).length)bits.push(`分店：${esc(e.branches.slice(0,5).join("、"))}`);
+  const ov=yesno(e.accepts_overseas); if(ov)bits.push(`接海外客人：${ov}`);
+  const tw=yesno(e.accepts_taiwan);   if(tw)bits.push(`接台灣客人：${tw}`);
+  const yn=yesno(e.yunnan_travel_shoot); if(yn)bits.push(`可旅拍到雲南：${yn}`);
+  if(e.google_rating)bits.push(`Google 評分：${esc(e.google_rating)}（${esc(e.google_rating_count||0)} 則）`);
+  let html="";
+  if(bits.length)html+=`<p style="font-size:12.5px;color:var(--muted);margin:0 0 9px">${bits.join(" · ")}</p>`;
+  if((e.packages||[]).length)
+    html+=`<p style="font-size:12.5px;margin:0 0 9px">📦 公開方案：${esc(e.packages.slice(0,4).join(" / "))}</p>`;
+  if(e.notes)html+=`<p style="font-size:12.5px;color:var(--muted);margin:0 0 9px">${esc(e.notes)}</p>`;
+  return html;
+}
+
+function cardHTML(s){
+  const n=notes()[s.key]||{};
+  const photos=(s.photos||[]).slice(0,6);
+  const price=priceLabel(s);
+  const tags=[];
+  if(s.focus)tags.push(`<span class="tag focus">${esc(s.focus)}</span>`);
+  tags.push(`<span class="tag share">${s.sharers} 人分享</span>`);
+  if(price)tags.push(`<span class="tag price">${esc(price)}</span>`);
+  (s.styles||[]).slice(0,4).forEach(x=>tags.push(`<span class="tag">${esc(x)}</span>`));
+  (s.shoot_locations||[]).slice(0,4).forEach(x=>tags.push(`<span class="tag spot">📍${esc(x)}</span>`));
+  const warn=(s.warnings||[]).filter(Boolean);
+  const where=uniq([REGION[s.region]||s.region,s.province,s.city])
+    .filter((v,i,a)=>v&&!a.some((o,j)=>j<i&&o.includes(v))).join(" · ");
+  const contact=contactHTML(s);
+  return `<article class="card${s.focus?" focus":""}" data-key="${esc(s.key)}">
+    <div class="card-top">
+      <h2 class="name">${esc(s.name)}</h2>
+      <p class="where">${esc(where)}${s.post_count?` · ${s.post_count} 篇貼文`:""}${
+        s.aliases&&s.aliases.length?` · 別名：${esc(s.aliases.slice(0,2).join("、"))}`:""}</p>
+      <div class="tags">${tags.join("")}</div>
+      ${warn.length?`<p class="warn">⚠️ ${esc(warn.slice(0,2).join(" / "))}</p>`:""}
+    </div>
+    ${photos.length?`<div class="shots">${photos.map((p,i)=>
+        `<a href="#" data-photo="${esc(s.key)}|${i}">
+           <img loading="lazy" src="${esc(imgSrc(p))}" data-chain="${chainAttr(p)}"
+                data-ci="0" alt="網友分享照片 ${i+1}" onerror="fallback(this)"></a>`).join("")}</div>`
+      :`<p class="nophoto">（這間還沒抓到可用的照片）</p>`}
+    <div class="card-bot">
+      ${contact?`<div class="contact">${contact}</div>`:`<p class="nophoto" style="padding:0 0 8px">（還沒找到公開聯絡方式）</p>`}
+      <div class="statusrow">
+        <select class="st">${STATUSES.map(x=>
+          `<option${(n.status||"未聯絡")===x?" selected":""}>${x}</option>`).join("")}</select>
+        <span style="font-size:12px;color:var(--muted)">聯絡狀態</span>
+      </div>
+      <textarea class="note" placeholder="我的備註…">${esc(n.note||"")}</textarea>
+      <span class="more" data-n="${s.post_count}">▾ 展開 ${s.post_count} 篇分享重點</span>
+      <div class="detail">
+        ${enrichHTML(s)}
+        ${(s.highlights||[]).length?`<p style="font-size:13px;margin:0 0 9px">💡 ${esc(s.highlights.slice(0,3).join(" / "))}</p>`:""}
+        ${(s.price_texts||[]).length?`<p style="font-size:12.5px;color:var(--muted);margin:0 0 9px">價格原文：${esc(s.price_texts.slice(0,3).join(" / "))}</p>`:""}
+        ${(s.posts||[]).map((p,pi)=>`<div class="post">
+            <b>${esc(p.source_label||p.source)}</b> ${p.posted_at?esc(String(p.posted_at).slice(0,10)):""}
+            ${p.sentiment?` · ${esc(p.sentiment)}`:""}<br>
+            ${esc(p.title||"").slice(0,80)}<br>
+            ${esc((p.summary||"").slice(0,180))}<br>
+            ${(p.photos||[]).length?`<div class="postshots">${p.photos.map((ph,i)=>
+              `<img loading="lazy" src="${esc(imgSrc(ph))}" data-chain="${chainAttr(ph)}"
+                    data-ci="0" alt="貼文照片 ${i+1}" onerror="fallback(this)"
+                    data-postphoto="${esc(s.key)}|${pi}|${i}">`).join("")}</div>`:""}
+            <a href="${esc(p.url)}" target="_blank" rel="noopener">原文 →</a>
+          </div>`).join("")}
+      </div>
+    </div>
+  </article>`;
+}
+
+const MIN_WALL_PHOTOS=3;   // 照片太少的文章沒什麼參考價值，不放進照片牆
+
+/* 一篇文章常同時提到好幾間店，照片牆裡只讓它出現一次，
+   優先掛在文章數較少的店下面，這樣每間店都有東西可看。 */
+function wallOwners(list){
+  const owner=new Map();
+  list.forEach(s=>{
+    const n=(s.posts||[]).filter(p=>(p.photos||[]).length>=MIN_WALL_PHOTOS).length;
+    (s.posts||[]).forEach(p=>{
+      if(!p.url||(p.photos||[]).length<MIN_WALL_PHOTOS)return;
+      const cur=owner.get(p.url);
+      if(!cur||n<cur.n||(n===cur.n&&(s.sharers||0)>cur.sharers))
+        owner.set(p.url,{key:s.key,n,sharers:s.sharers||0});
+    });
+  });
+  return owner;
+}
+
+function wallHTML(list){
+  // 巢狀排法：一間店一區塊，店下面一篇文章一列，列內是這篇的所有照片
+  PHOTOS=[];
+  const blocks=[];
+  const owner=wallOwners(list);
+  list.forEach(s=>{
+    const seen=new Set();
+    const use=(s.posts||[]).filter(p=>{
+      if((p.photos||[]).length<MIN_WALL_PHOTOS)return false;
+      if(p.url){
+        if(seen.has(p.url))return false;      // 同一篇不重複列
+        seen.add(p.url);
+        const o=owner.get(p.url);
+        if(o&&o.key!==s.key)return false;     // 這篇掛在別間店下面
+      }
+      return true;
+    });
+    if(!use.length)return;
+    const rows=use.map(p=>{
+      const gi=PHOTOS.length;
+      PHOTOS.push({shop:s,post:p,photos:p.photos});
+      const shots=p.photos.map((ph,i)=>`<figure data-wall="${gi}" data-i="${i}">
+          <img loading="lazy" src="${esc(imgSrc(ph))}" data-chain="${chainAttr(ph)}"
+               data-ci="0" alt="${esc(s.name)}的網友分享照片" onerror="fallback(this)">
+        </figure>`).join("");
+      const title=(p.title||"").slice(0,70)||"（這篇沒有標題）";
+      return `<div class="wpost">
+        <div class="wtitle"><b>${esc(title)}</b>
+          <span>${esc(p.source_label||p.source||"")}${p.photos.length>1?` · ${p.photos.length} 張`:""}</span>
+          ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">看原文 →</a>`:""}
+        </div>
+        <div class="wrow">${shots}<div class="wend">↓ 往下看下一篇</div></div>
+      </div>`;
+    }).join("");
+    const shots=use.reduce((a,p)=>a+p.photos.length,0);
+    blocks.push(`<section class="wshop">
+      <h3>${esc(s.name)}${s.focus?`<span class="focus">${esc(s.focus)}</span>`:""}</h3>
+      <div class="wmeta">${esc([s.region_label||s.region,s.city].filter(Boolean).join(" · "))}
+        ${s.sharers?` · ${s.sharers} 人分享`:""} · ${use.length} 篇文章 · ${shots} 張照片</div>
+      ${rows}
+    </section>`);
+  });
+  return blocks.join("");
+}
+
+function render(){
+  const list=sortShops(DATA.shops.filter(matches));
+  const wall=MODE==="wall";
+  $("#grid").style.display=wall?"none":"";
+  $("#wall").style.display=wall?"":"none";
+  if(wall){
+    $("#wall").innerHTML=wallHTML(list);
+    const totalShots=PHOTOS.reduce((a,g)=>a+g.photos.length,0);
+    const shopsWith=new Set(PHOTOS.map(g=>g.shop.key)).size;
+    $("#count").textContent=
+      `${shopsWith} 間店 · ${PHOTOS.length} 篇文章 · ${totalShots} 張照片`;
+    $("#empty").style.display=PHOTOS.length?"none":"block";
+  }else{
+    $("#grid").innerHTML=list.map(cardHTML).join("");
+    $("#count").textContent=`顯示 ${list.length} 間店（共 ${DATA.shops.length} 間）`;
+    $("#empty").style.display=list.length?"none":"block";
+  }
+  bind();
+}
+
+// 燈箱目前的清單與位置，讓使用者可以左右翻看
+let LB={items:[],i:0};
+
+function openLightbox(photo,shop,post){
+  openLightboxList([{photo,shop,post}],0);
+}
+
+/* items：[{photo, shop, post}]，index：從第幾張開始看 */
+function openLightboxList(items,index){
+  LB={items:(items||[]).filter(it=>it&&it.photo),i:0};
+  LB.i=Math.max(0,Math.min(Number(index)||0,LB.items.length-1));
+  if(!LB.items.length)return;
+  showLightbox();
+  $("#lightbox").classList.add("on");
+}
+
+function stepLightbox(d){
+  if(LB.items.length<2)return;
+  // 轉一圈：最後一張再往右回到第一張
+  LB.i=(LB.i+d+LB.items.length)%LB.items.length;
+  showLightbox();
+}
+
+function showLightbox(){
+  const it=LB.items[LB.i];
+  if(!it)return;
+  const {photo,shop,post}=it;
+  const img=$("#lbImg");
+  const chain=[photo.original,photo.web,photo.url].filter(Boolean);
+  img.dataset.chain=JSON.stringify(chain);img.dataset.ci=0;img.src=chain[0]||"";
+  img.onerror=()=>fallback(img);
+  const many=LB.items.length>1;
+  $("#lbCount").textContent=many?`這篇文章的第 ${LB.i+1} 張，共 ${LB.items.length} 張`:"";
+  $("#lbPrev").style.display=many?"flex":"none";
+  $("#lbNext").style.display=many?"flex":"none";
+  drawStrip();
+  $("#lbMeta").innerHTML=`<b>${esc(shop.name)}</b>`+
+    (shop.focus?` · ${esc(shop.focus)}`:"")+
+    ([shop.city,shop.province].filter(Boolean).length?` · ${esc([shop.city].filter(Boolean).join(""))}`:"")+
+    (post?`<br>${esc(post.source_label||post.source)}：${esc((post.title||"").slice(0,60))}
+      <br><a href="${esc(post.url)}" target="_blank" rel="noopener">看原文 →</a>`:"")+
+    (photo.url?`　<a href="${esc(photo.url)}" target="_blank" rel="noopener">原圖網址 →</a>`:"");
+}
+/* 燈箱下方：同一篇文章的其他照片 */
+function drawStrip(){
+  const strip=$("#lbStrip");
+  if(LB.items.length<2){strip.innerHTML="";strip.style.display="none";return;}
+  strip.style.display="flex";
+  strip.innerHTML=LB.items.map((it,i)=>
+    `<img src="${esc(imgSrc(it.photo))}" data-chain="${chainAttr(it.photo)}" data-ci="0"
+          data-strip="${i}" class="${i===LB.i?"on":""}" loading="lazy"
+          alt="第 ${i+1} 張" onerror="fallback(this)">`).join("");
+  strip.querySelectorAll("[data-strip]").forEach(im=>im.onclick=e=>{
+    e.stopPropagation();LB.i=Number(im.dataset.strip);showLightbox();
+  });
+  const cur=strip.querySelector(".on");
+  if(cur)cur.scrollIntoView({block:"nearest",inline:"center"});
+}
+
+function closeLightbox(){
+  $("#lightbox").classList.remove("on");$("#lbImg").src="";
+  $("#lbStrip").innerHTML="";LB={items:[],i:0};
+}
+
+function bind(){
+  document.querySelectorAll("figure[data-wall]").forEach(fig=>fig.onclick=()=>{
+    const g=PHOTOS[Number(fig.dataset.wall)];
+    if(g)openLightboxList(
+      g.photos.map(ph=>({photo:ph,shop:g.shop,post:g.post})),
+      Number(fig.dataset.i)||0);
+  });
+  document.querySelectorAll("[data-photo]").forEach(a=>a.onclick=e=>{
+    e.preventDefault();
+    const [key,i]=a.dataset.photo.split("|");
+    const shop=DATA.shops.find(s=>s.key===key);
+    if(!shop)return;
+    const post=(shop.posts||[])[0]||null;
+    openLightboxList(shop.photos.map(ph=>({photo:ph,shop,post})),Number(i));
+  });
+  document.querySelectorAll("[data-postphoto]").forEach(im=>im.onclick=()=>{
+    const [key,pi,i]=im.dataset.postphoto.split("|");
+    const shop=DATA.shops.find(s=>s.key===key);
+    if(!shop)return;
+    const post=(shop.posts||[])[Number(pi)];
+    if(post)openLightboxList(post.photos.map(ph=>({photo:ph,shop,post})),Number(i));
+  });
+  document.querySelectorAll(".more").forEach(el=>el.onclick=()=>{
+    const d=el.parentElement.querySelector(".detail");
+    const open=d.classList.toggle("on");
+    el.textContent=open?"▴ 收合":`▾ 展開 ${el.dataset.n} 篇分享重點`;
+  });
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(b.dataset.copy);}
+    catch(e){const t=document.createElement("textarea");t.value=b.dataset.copy;
+      document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();}
+    b.classList.add("copied");toast("已複製："+b.dataset.copy);
+    setTimeout(()=>b.classList.remove("copied"),1200);
+  });
+  document.querySelectorAll(".card").forEach(card=>{
+    const key=card.dataset.key;
+    const shopName=(DATA.shops.find(s=>s.key===key)||{}).name||"";
+    const put=(patch,msg)=>{
+      const n=notes();n[key]=Object.assign({},n[key],patch,{name:shopName});
+      saveNotes(n);toast(msg);
+    };
+    card.querySelector(".st").onchange=e=>{
+      put({status:e.target.value},"聯絡狀態已存在這台電腦");
+      if($("#f_status").value)render();
+    };
+    card.querySelector(".note").onchange=e=>put({note:e.target.value},"備註已存在這台電腦");
+  });
+}
+
+function setupFilters(){
+  fillSelect("#f_region",uniq(DATA.shops.map(s=>REGION[s.region]||s.region)).sort(),"全部地區");
+  fillSelect("#f_city",uniq(DATA.shops.map(s=>s.city)).sort(),"全部城市");
+  fillSelect("#f_spot",uniq(DATA.shops.flatMap(s=>s.shoot_locations||[])).sort(),"全部旅拍地點");
+  fillSelect("#f_style",uniq(DATA.shops.flatMap(s=>s.styles||[])).sort(),"全部風格");
+  fillSelect("#f_source",uniq(DATA.shops.flatMap(s=>s.sources||[])).sort(),"全部來源");
+  ["#q","#sort","#f_region","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source",
+   "#f_status","#f_photo","#f_contact","#f_focus"].forEach(sel=>{
+    const el=$(sel);el.addEventListener(el.tagName==="INPUT"&&el.type==="search"?"input":"change",render);
+  });
+  $("#reset").onclick=()=>{
+    ["#q","#f_region","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source","#f_status"]
+      .forEach(s=>$(s).value="");
+    ["#f_photo","#f_contact","#f_focus"].forEach(s=>$(s).checked=false);
+    $("#sort").value="focus";render();
+  };
+  $("#modes").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
+    MODE=b.dataset.mode;
+    $("#modes").querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===b));
+    render();
+  });
+  $("#lbClose").onclick=closeLightbox;
+  $("#lbPrev").onclick=e=>{e.stopPropagation();stepLightbox(-1);};
+  $("#lbNext").onclick=e=>{e.stopPropagation();stepLightbox(1);};
+  $("#lightbox").onclick=e=>{if(e.target.id==="lightbox")closeLightbox();};
+  document.addEventListener("keydown",e=>{
+    if(!$("#lightbox").classList.contains("on"))return;
+    if(e.key==="Escape")closeLightbox();
+    else if(e.key==="ArrowLeft"){e.preventDefault();stepLightbox(-1);}
+    else if(e.key==="ArrowRight"){e.preventDefault();stepLightbox(1);}
+  });
+  // 手機上左右滑動換圖
+  let tx=0,ty=0;
+  $("#lightbox").addEventListener("touchstart",e=>{
+    tx=e.changedTouches[0].clientX;ty=e.changedTouches[0].clientY;},{passive:true});
+  $("#lightbox").addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))stepLightbox(dx<0?1:-1);},{passive:true});
+  $("#exportNotes").onclick=()=>{
+    const blob=new Blob([JSON.stringify(notes(),null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);a.download="my-notes.json";a.click();
+    URL.revokeObjectURL(a.href);
+    toast("已下載 my-notes.json，放進 exports/ 再跑 scout export");
+  };
+}
+
+function footer(){
+  $("#updated").textContent="資料更新時間："+(DATA.generated_at||"未知");
+  $("#sources").innerHTML=(DATA.sources||[]).map(s=>{
+    const mark={ok:"✅",partial:"🟡",skipped:"⚪️",failed:"❌"}[s.status]||"•";
+    const err=s.error?`：${esc(String(s.error).slice(0,60))}`:"";
+    return `<span class="src" title="${esc(s.error||"")}">${mark} ${esc(s.label)} 本次 ${s.last_count} 篇 / 累計 ${s.total_count}${err}</span>`;
+  }).join("");
+}
+
+function boot(d){
+  DATA=d;
+  const st=d.stats||{};
+  $("#sub").textContent=`共 ${DATA.shops.length} 間店 · 雲南 ${st["雲南"]||0} · 上海 ${st["上海"]||0}`+
+    ` · 澳門 ${st["澳門"]||0} · 貼文 ${st.posts||0} 篇 · 照片 ${st.photos||0} 張`;
+  buildTabs();setupFilters();footer();render();
+}
+
+// build --inline 時資料直接內嵌，雙擊 index.html 就能開；否則讀 data.json
+if(window.__DATA__){
+  boot(window.__DATA__);
+}else{
+  fetch("data.json?"+Date.now()).then(r=>r.json()).then(boot).catch(e=>{
+    $("#sub").textContent="讀不到 data.json，請用 scout open 開啟（直接用 file:// 開會被瀏覽器擋住），"+
+      "或用 scout build --inline 產生可雙擊開啟的單檔版本。";
+    console.error(e);
+  });
+}
+</script>
+</body>
+</html>
