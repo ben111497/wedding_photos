@@ -312,6 +312,9 @@ function fallback(el){
   const i=Number(el.dataset.ci||0)+1;
   if(i<chain.length){el.dataset.ci=i;el.src=chain[i];return;}
   el.dataset.dead="1";
+  // 燈箱和縮圖列的圖片是固定元件，只能留白，不能從 DOM 移除，
+  // 否則關掉燈箱之後就再也打不開了
+  if(el.id==="lbImg"||el.closest("#lbStrip"))return;
   const fig=el.closest("figure"); const a=el.closest("a");
   if(fig)fig.remove(); else if(a){const g=a.closest(".shots");a.remove();
     if(g&&!g.children.length)g.remove();} else el.remove();
@@ -612,9 +615,14 @@ function showLightbox(){
   if(!it)return;
   const {photo,shop,post}=it;
   const img=$("#lbImg");
+  if(!img)return;
   const chain=[photo.original,photo.web,photo.url].filter(Boolean);
-  img.dataset.chain=JSON.stringify(chain);img.dataset.ci=0;img.src=chain[0]||"";
+  delete img.dataset.dead;
+  img.dataset.chain=JSON.stringify(chain);
+  img.dataset.ci=0;
   img.onerror=()=>fallback(img);
+  if(chain.length)img.src=chain[0];
+  else img.removeAttribute("src");
   const many=LB.items.length>1;
   $("#lbCount").textContent=many?`這篇文章的第 ${LB.i+1} 張，共 ${LB.items.length} 張`:"";
   $("#lbPrev").style.display=many?"flex":"none";
@@ -644,8 +652,12 @@ function drawStrip(){
 }
 
 function closeLightbox(){
-  $("#lightbox").classList.remove("on");$("#lbImg").src="";
-  $("#lbStrip").innerHTML="";LB={items:[],i:0};
+  const img=$("#lbImg");
+  // 先拔掉 onerror 再清圖，否則清空 src 會被當成載入失敗
+  if(img){img.onerror=null;img.removeAttribute("src");delete img.dataset.dead;}
+  $("#lightbox").classList.remove("on");
+  $("#lbStrip").innerHTML="";
+  LB={items:[],i:0};
 }
 
 function bind(){
@@ -724,6 +736,8 @@ function setupFilters(){
   $("#lbPrev").onclick=e=>{e.stopPropagation();stepLightbox(-1);};
   $("#lbNext").onclick=e=>{e.stopPropagation();stepLightbox(1);};
   $("#lightbox").onclick=e=>{if(e.target.id==="lightbox")closeLightbox();};
+  if(!window.__lbKeysBound){
+  window.__lbKeysBound=true;
   document.addEventListener("keydown",e=>{
     if(!$("#lightbox").classList.contains("on"))return;
     if(e.key==="Escape")closeLightbox();
@@ -737,6 +751,7 @@ function setupFilters(){
   $("#lightbox").addEventListener("touchend",e=>{
     const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))stepLightbox(dx<0?1:-1);},{passive:true});
+  }
   $("#exportNotes").onclick=()=>{
     const blob=new Blob([JSON.stringify(notes(),null,2)],{type:"application/json"});
     const a=document.createElement("a");
