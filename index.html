@@ -230,8 +230,9 @@ footer .src{padding:4px 9px;border-radius:7px;background:var(--surface);border:1
       </select>
     </div>
     <div class="row">
-      <label class="chk"><input type="checkbox" id="f_photo"> 只看有照片</label>
-      <label class="chk"><input type="checkbox" id="f_contact"> 只看有聯絡方式</label>
+      <label class="chk"><input type="checkbox" id="f_photo3" checked> 照片 3 張以上</label>
+      <label class="chk"><input type="checkbox" id="f_photo" checked> 只看有照片</label>
+      <label class="chk"><input type="checkbox" id="f_contact" checked> 只看有聯絡方式</label>
       <label class="chk"><input type="checkbox" id="f_focus"> 只看重點地區</label>
       <button class="btn" id="reset">清除條件</button>
       <button class="btn primary" id="exportNotes">匯出我的備註</button>
@@ -359,6 +360,7 @@ function matches(s){
   if(pr){const[a,b]=pr.split("-").map(Number);
     const p=s.price_min!=null?s.price_min:s.price_max;
     if(p==null||p<a||p>b)return false;}
+  if($("#f_photo3").checked&&(s.photos||[]).length<3)return false;
   if($("#f_photo").checked&&!(s.photos||[]).length)return false;
   if($("#f_contact").checked&&!hasContact(s))return false;
   if($("#f_focus").checked&&!s.focus)return false;
@@ -702,13 +704,15 @@ function setupFilters(){
   fillSelect("#f_style",uniq(DATA.shops.flatMap(s=>s.styles||[])).sort(),"全部風格");
   fillSelect("#f_source",uniq(DATA.shops.flatMap(s=>s.sources||[])).sort(),"全部來源");
   ["#q","#sort","#f_region","#f_evidence","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source",
-   "#f_status","#f_photo","#f_contact","#f_focus"].forEach(sel=>{
+   "#f_status","#f_photo3","#f_photo","#f_contact","#f_focus"].forEach(sel=>{
     const el=$(sel);el.addEventListener(el.tagName==="INPUT"&&el.type==="search"?"input":"change",render);
   });
   $("#reset").onclick=()=>{
     ["#q","#f_region","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source","#f_status"]
       .forEach(s=>$(s).value="");
-    ["#f_photo","#f_contact","#f_focus"].forEach(s=>$(s).checked=false);
+    ["#f_photo3","#f_photo","#f_contact"].forEach(s=>$(s).checked=true);
+    $("#f_focus").checked=false;
+    $("#f_evidence").value="real";
     $("#sort").value="focus";render();
   };
   $("#modes").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
