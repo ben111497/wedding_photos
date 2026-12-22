@@ -75,6 +75,8 @@ label.chk{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:
 .tag{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--surface-2);
   color:var(--muted);border:1px solid var(--line);white-space:nowrap}
 .tag.focus{background:var(--accent-soft);color:var(--focus);border-color:transparent;font-weight:600}
+.tag.real{background:#2f7a4f;color:#fff;border-color:#2f7a4f}
+.tag.listy{background:#8a6d3b;color:#fff;border-color:#8a6d3b}
 .tag.share{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
 .tag.spot{border-style:dashed}
 .tag.price{color:var(--ok);border-color:currentColor}
@@ -195,6 +197,11 @@ footer .src{padding:4px 9px;border-radius:7px;background:var(--surface);border:1
     </div>
     <div class="row">
       <select id="f_region"><option value="">全部地區</option></select>
+      <select id="f_evidence">
+        <option value="real" selected>只看有真實心得</option>
+        <option value="">全部（含推薦清單）</option>
+        <option value="list">只看推薦清單提到的</option>
+      </select>
       <select id="f_sharers">
         <option value="">不限推薦人數</option>
         <option value="2">2 人以上推薦</option>
@@ -341,6 +348,9 @@ function matches(s){
   const r=$("#f_region").value; if(r&&REGION[s.region]!==r)return false;
   const mn=Number($("#f_sharers").value||0);
   if(mn&&(s.sharers||0)<mn)return false;
+  const ev=$("#f_evidence").value;
+  if(ev==="real"&&!s.real_posts)return false;
+  if(ev==="list"&&s.real_posts)return false;
   const c=$("#f_city").value;   if(c&&s.city!==c)return false;
   const sp=$("#f_spot").value;  if(sp&&!(s.shoot_locations||[]).includes(sp))return false;
   const st=$("#f_style").value; if(st&&!(s.styles||[]).includes(st))return false;
@@ -434,6 +444,12 @@ function cardHTML(s){
   const tags=[];
   if(s.focus)tags.push(`<span class="tag focus">${esc(s.focus)}</span>`);
   tags.push(`<span class="tag share">${s.sharers} 人分享</span>`);
+  if(s.real_posts)tags.push(
+    `<span class="tag real" title="有網友實際寫過心得，不是只出現在推薦清單裡">`+
+    `✓ ${s.real_posts} 篇真心得</span>`);
+  else tags.push(
+    `<span class="tag listy" title="只出現在「N 大推薦」這類清單文裡，沒有人實際分享過">`+
+    `只有推薦清單</span>`);
   if(price)tags.push(`<span class="tag price">${esc(price)}</span>`);
   (s.styles||[]).slice(0,4).forEach(x=>tags.push(`<span class="tag">${esc(x)}</span>`));
   (s.shoot_locations||[]).slice(0,4).forEach(x=>tags.push(`<span class="tag spot">📍${esc(x)}</span>`));
@@ -685,7 +701,7 @@ function setupFilters(){
   fillSelect("#f_spot",uniq(DATA.shops.flatMap(s=>s.shoot_locations||[])).sort(),"全部旅拍地點");
   fillSelect("#f_style",uniq(DATA.shops.flatMap(s=>s.styles||[])).sort(),"全部風格");
   fillSelect("#f_source",uniq(DATA.shops.flatMap(s=>s.sources||[])).sort(),"全部來源");
-  ["#q","#sort","#f_region","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source",
+  ["#q","#sort","#f_region","#f_evidence","#f_sharers","#f_city","#f_spot","#f_style","#f_price","#f_source",
    "#f_status","#f_photo","#f_contact","#f_focus"].forEach(sel=>{
     const el=$(sel);el.addEventListener(el.tagName==="INPUT"&&el.type==="search"?"input":"change",render);
   });
